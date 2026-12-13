@@ -1,0 +1,3 @@
+option('enable_snapshot', type: 'boolean', value: true, description: 'Enable binary snapshot output module')
+option('enable_order_dist', type: 'boolean', value: true, description: 'Enable local order parameter distribution module')
+option('enable_corr', type: 'boolean', value: true, description: 'Enable spatial correlation function module')
