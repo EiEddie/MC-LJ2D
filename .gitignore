@@ -1,0 +1,8 @@
+build/
+archived/
+datas/
+figs/
+tmp/
+
+*.bin
+*.csv
