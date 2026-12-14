@@ -54,6 +54,8 @@ def main(pattern: str = PATTERN, out_name: str = "") -> pd.DataFrame:
     df   = pd.DataFrame(rows, columns=cols).sort_values(["N", "T", "rho"]).reset_index(drop=True)
 
     out  = DATADIR/(out_name if out_name else default_out_name(df))
+    if out.exists():
+        out.unlink()
     df.to_parquet(out, index=False)
     print(df.to_string(index=False))
     print(f"[info] matched {len(files)} files, saved to {out}", file=sys.stdout)

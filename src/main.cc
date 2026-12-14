@@ -38,6 +38,12 @@ static void tee_printf(FILE *fp, const char *fmt, ...) {
   va_end(ap1);
 }
 
+static void clear_file(const char *path) {
+  FILE *fp = std::fopen(path, "wb");
+  if (fp)
+    std::fclose(fp);
+}
+
 static void print_usage() {
   std::fprintf(stderr, "usage: mc_lj2d [outdir=.] [N=32,rho=0.25,T=0.45] "
                        "[init=lattice,burn=2000,interval=20,datas=100,seed=0] "
@@ -109,10 +115,11 @@ int main(int argc, char *argv[]) {
   char tag[128];
   snprintf(tag, sizeof(tag), "N%u,T%.6g,rho%.6g", N_side, T, rho);
 
-  // 确保输出目录存在并打开 thermo-<tag>.csv
+  // 确保输出目录存在, 启动时先清空本次运行对应的全部目标文件, 防止中断导致新旧数据混杂
   filesystem::create_directories(outdir);
   char thermo_path[512];
   snprintf(thermo_path, sizeof(thermo_path), "%s/thermo-%s.csv", outdir, tag);
+  clear_file(thermo_path);
   FILE *thermo_fp = fopen(thermo_path, "w");
   if (!thermo_fp) {
     fprintf(stderr, "[error] failed to open %s\n", thermo_path);
@@ -127,6 +134,7 @@ int main(int argc, char *argv[]) {
   SnapWriter snap;
   char       snap_path[512];
   snprintf(snap_path, sizeof(snap_path), "%s/snap-%s.bin", outdir, tag);
+  clear_file(snap_path);
   if (!snap.open(snap_path, sys, snap_dtype)) {
     fprintf(stderr, "[error] failed to open %s\n", snap_path);
     return 1;
@@ -140,10 +148,18 @@ int main(int argc, char *argv[]) {
 #endif
 
 #ifdef ENABLE_ORDER_DIST
+  char order_path[512];
+  snprintf(order_path, sizeof(order_path), "%s/order_rho-%s.csv", outdir, tag);
+  clear_file(order_path);
+  snprintf(order_path, sizeof(order_path), "%s/order_q6-%s.csv", outdir, tag);
+  clear_file(order_path);
   OrderDist order_mod(rl);
 #endif
 
 #ifdef ENABLE_CORR
+  char corr_path[512];
+  snprintf(corr_path, sizeof(corr_path), "%s/corr-%s.csv", outdir, tag);
+  clear_file(corr_path);
   CorrCalc corr_mod(sys, corr_dr, corr_ref);
 #endif
 
