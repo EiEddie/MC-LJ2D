@@ -24,9 +24,10 @@ def main(x):
     try:
         run([EXE, f"outdir={OUTDIR}", f"N={N},rho={rho},T={T}"],
             check=True, timeout=60*TIMEOUT, stdout=DEVNULL)
-        print(f"[info] calc completed: N={N},rho={rho},T={T}", file=sys.stdout)
+        print(f"[info] calc completed: N={N},T={T},rho={rho}", file=sys.stdout)
     except TimeoutExpired as e:
-        print(f"[error] calc timeout {e.timeout:.1f}s: N={N},rho={rho},T={T}", file=sys.stderr)
+        print(f"[error] calc timeout {e.timeout:.1f}s: N={N},T={T},rho={rho}", file=sys.stderr)
+        return x
 
 
 if __name__ == "__main__":
@@ -34,5 +35,11 @@ if __name__ == "__main__":
     rho = np.linspace(0.05, 0.65, 16)
     T = np.arange(0.42, 0.5, 0.01)
 
+    tasks = product(N, rho, T)
+
+    timeout_tasks = []
     with ProcessPoolExecutor(max_workers=min(CPU, os.cpu_count()-1)) as executor:
-        list(executor.map(main, product(N, rho, T)))
+        for res in executor.map(main, tasks):
+            if res is not None:
+                timeout_tasks.append(res)
+    print(f"[error] timeout tasks:\n{timeout_tasks}", file=sys.stderr)
